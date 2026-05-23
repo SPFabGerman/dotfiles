@@ -8,7 +8,8 @@
 {
   services.xserver.enable = true;
   services.xserver.displayManager.startx.enable = true;
-  services.xserver.windowManager.awesome.enable = true;
+  # Currently disabled, as it causes build failures.
+  # services.xserver.windowManager.awesome.enable = true;
 
   # Apply my patch to awesome to fix some issues with clienticon.lua code
   services.xserver.windowManager.awesome.package = pkgs.awesome.overrideAttrs (

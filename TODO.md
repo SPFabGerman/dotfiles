@@ -8,10 +8,12 @@
 - Maybe disable channels entirely?
 - Push pplatex changes
 - Setup cpupower and TLP for power saving measures
+- Debug why nvidia gpu drivers won't enter d3cold power state on NixOS.
 
 ## Niri
 - Nicer Waybar and SwayNC setup
 - Check out Noctalia Shell (or other Quickshell)
+- Move cursor when scrolling layout via Touchpad
 
 ## Fish
 - Add preview for abbreviations
@@ -48,14 +50,12 @@ Code Fixes:
 - Setup signing of git commits
 
 ## Other
-- Find or create a better opener than mimeopen
 - Add a Display Manager?
-- Networking System Tray?
+- Network Manager System Tray?
 - Add Bluetooth support
-- Add a general purpose archiving utility (archiver, atool, ...)
+- Add a general purpose archiving utility (archiver, atool, ouch, ...)
 - Look into ways to create widgets window-manager agnostic (e.g. eww)
 - Checkout new FZF options
-- Find a better way to handle cleanhome.zsh code (maybe as a systemd user service?)
 - Setup ssh agent
 - Find a way to fetch new git commits in the background after going into a git repository
 

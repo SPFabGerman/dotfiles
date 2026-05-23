@@ -112,12 +112,9 @@ cmd rename-all !{{
     fi
 }}
 
-cmd open &mimeopen -n "$f" &>/dev/null
-cmd open-with $mimeopen -a "$f"
-cmd open-with-new-default $mimeopen -d "$f"
-cmd open-with-editor $$EDITOR "$f"
-cmd open-with-external-editor &setsid $TERMINAL -e $EDITOR "$f"
+cmd open &handlr open "$f"
 cmd edit $$EDITOR "$f"
+cmd open-in-editor &setsid $TERMINAL -e $EDITOR "$f"
 cmd terminal $$SHELL
 cmd terminal-extern &unset LF_LEVEL; setsid -f $TERMINAL -e $SHELL
 
@@ -192,12 +189,9 @@ map D drag-and-drop
 map P move-from ~/Downloads
 map M rename-all
 
-# Opening and editing files
-map ow open-with
-map od open-with-new-default
-map oe open-with-editor
-map oE open-with-external-editor
+# Editing files
 map e edit
+map E open-in-editor
 
 # Terminal multiplexer window mappings
 map w
@@ -248,7 +242,7 @@ cmd update-git-info &{{
 # {{{ Movement Hooks
 # Movement related functions
 cmd update-prompt &lfrs --no-resolve set promptfmt " $(oh-my-posh print primary --config ~/.config/oh-my-posh-theme-powerlevel.omp.json | tail -n 1)"
-cmd update-terminal-title &lfrs --no-resolve tty-write "\033]2;${PWD/$HOME/"~"}\a"
+cmd update-terminal-title &lfrs --escape tty-write "\033]2;${PWD/$HOME/"~"}\a"
 map <c-r> :redraw;reload;update-prompt;update-terminal-title;update-git-info
 
 cmd on-cd :update-prompt;update-terminal-title;update-git-info

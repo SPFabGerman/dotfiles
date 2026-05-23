@@ -118,7 +118,7 @@ vim.api.nvim_create_autocmd('FileType', {
 -- {{{ LSP
 -- See https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md for default configurations of LSP servers.
 require('lazydev').setup() -- Setup Lua LSP for Neovim
-vim.lsp.enable({ 'lua_ls', 'texlab' })
+vim.lsp.enable({ 'lua_ls', 'rust_analyzer', 'texlab' })
 vim.lsp.config('texlab', { settings = { texlab = { build = { onSave = true } } } })
 
 vim.diagnostic.config({
@@ -416,6 +416,7 @@ hipatterns.setup({
 
 -- {{{ Snacks.nvim
 require('snacks').setup({
+  -- TODO: Show hidden files by default (useful when editing ~/.config files) in pickers and explorer
   picker = {
     enabled = true,
     win = {

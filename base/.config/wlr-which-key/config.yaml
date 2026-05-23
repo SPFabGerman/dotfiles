@@ -1,7 +1,7 @@
 menu:
   - key: "t"
     desc: Terminal
-    cmd: kitty
+    cmd: $TERMINAL
   - key: "s"
     desc: Browser
     cmd: firefox
@@ -10,26 +10,25 @@ menu:
     cmd: thunderbird
   - key: "f"
     desc: File Explorer
-    cmd: kitty lf
+    cmd: $TERMINAL -e lf
   - key: "v"
     desc: Vim
-    cmd: kitty nvim
+    cmd: $TERMINAL -e nvim
   - key: "e"
     desc: Emacs
     cmd: emacs
   - key: "o"
     desc: Quick Open
-    # NOTE: Depending on the terminal emulator and it's settings, the become(nohup ...) approach here might not close the terminal appropriately.
-    cmd: kitty sh -c "fd --search-path ~ --search-path ~/.config --follow --no-ignore-vcs --format '{}' | fzf --scheme=path --preview='fzf-preview {}' --bind 'enter:become(nohup setsid -f mimeopen -n {} > /dev/null)' --bind 'ctrl-e:become($EDITOR {})' --bind 'ctrl-o:become(lf {})'"
+    cmd: $TERMINAL -e bash -c "fd --search-path ~ --search-path ~/.config --follow --no-ignore-vcs --format '{}' | fzf --scheme=path --preview='fzf-preview {}' --bind 'enter:become(handlr open {})' --bind 'ctrl-e:become($EDITOR {})' --bind 'ctrl-o:become(lf {})'"
   - key: "c"
     desc: Calculator
-    cmd: kitty python3 -i ~/.config/python/pycalc.py
+    cmd: $TERMINAL -e python3 -i ~/.config/python/pycalc.py
   - key: "u"
     desc: Unicode picker
     cmd: rofimoji -f ~/.config/rofi/math-reduced.csv
   - key: "b"
     desc: System Monitor
-    cmd: kitty btop
+    cmd: $TERMINAL -e btop
   - key: "p"
     desc: Sound Mixer
-    cmd: kitty wiremix
+    cmd: $TERMINAL -e wiremix

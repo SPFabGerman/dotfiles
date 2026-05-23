@@ -1,26 +1,7 @@
 [Default Applications]
-application/json=nvim.desktop;
-application/msword=onlyoffice-desktopeditors.desktop;
-application/pdf=org.gnome.Evince.desktop;
-application/vnd.openxmlformats-officedocument.presentationml.presentation=onlyoffice-desktopeditors.desktop;
-application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=onlyoffice-desktopeditors.desktop;
-application/vnd.openxmlformats-officedocument.wordprocessingml.document=onlyoffice-desktopeditors.desktop;
 application/x-shellscript=nvim.desktop;
-image/gif=nsxiv.desktop;
-image/jpeg=nsxiv.desktop;
-image/jpg=nsxiv.desktop;
-image/png=nsxiv.desktop;
-image/svg+xml=nsxiv.desktop;
-inode/directory=lf.desktop;
-text/css=nvim.desktop;
-text/html=firefox.desktop;
 text/org=emacs.desktop;
 text/plain=nvim.desktop;
 text/x-emacs-lisp=emacs.desktop;
-text/x-python3=nvim.desktop;
-x-scheme-handler/http=firefox.desktop;
-x-scheme-handler/https=firefox.desktop;
 x-scheme-handler/mailto=thunderbird.desktop;
-x-scheme-handler/sgnl=signal.desktop;
-x-scheme-handler/signalcaptcha=signal.desktop;
 x-scheme-handler/terminal=kitty.desktop;

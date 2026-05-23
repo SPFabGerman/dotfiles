@@ -31,10 +31,16 @@
     dockerCompat = true;
   };
 
+  services.syncthing = {
+    enable = true;
+    openDefaultPorts = true;
+    systemService = false;
+  };
+
   environment.systemPackages =
     with pkgs;
     let
-      myneovim = wrapNeovimUnstable neovim-unwrapped {
+      my-neovim = wrapNeovimUnstable neovim-unwrapped {
         autoconfigure = true; # Auto configures necessary code for certain plugins
         autowrapRuntimeDeps = true; # Add plugin dependencies to PATH
         wrapRc = false; # Use userspace configuration
@@ -52,6 +58,25 @@
           toggleterm-nvim
         ];
       };
+      my-handlr = handlr-regex.overrideAttrs (
+        finalAttrs: prevAttrs: {
+          src = fetchFromGitHub {
+            owner = "SPFabGerman";
+            repo = "handlr-regex";
+            rev = "b6c3c0f6f10d64c3d2fb7bd0fa633b9a52428f36";
+            hash = "sha256-r2d/IE2kdjtLj3bdEfPJWzOykFge25a7FGvT0cymcy8=";
+          };
+          cargoHash = "sha256-aPc2NCp05uXngoTzXYefqP9KVMqRumt2RYV/Ws/dKpU=";
+          version = "0.4.0";
+          # We need to override the cargoDeps for the new cargoHash to be recognized.
+          # See also https://discourse.nixos.org/t/overriding-version-on-rust-based-package/57445.
+          cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
+            inherit (finalAttrs) pname src version;
+            hash = finalAttrs.cargoHash;
+          };
+          doCheck = false; # Disable tests, since my version makes many not insignificant code changes that cause tests to fail
+        }
+      );
     in
     [
       # Basic Applications
@@ -67,8 +92,7 @@
       discord
       signal-desktop
 
-      # File Synchronization
-      syncthing
+      # File Synchronization (Syncthing itself is enabled via an option above)
       syncthingtray
 
       # rofi
@@ -100,6 +124,7 @@
       fd # File Find
       ripgrep
       perl5Packages.FileMimeInfo # Mimetype of files
+      my-handlr # File Opener
       # entr # Running applications on file change
       renameutils
       trash-cli
@@ -110,7 +135,7 @@
       distrobox # Easy userspace utility to manage containers
 
       # TUI Applications
-      myneovim
+      my-neovim
       lf # File Management
       btop # System Resource Viewer
       # pulsemixer # Volume Manager
@@ -133,6 +158,12 @@
       go
       gopls
       lua-language-server
+      # Rust stuff
+      rustc
+      cargo
+      clippy
+      rustfmt
+      rust-analyzer
 
       # LaTeX
       texliveFull

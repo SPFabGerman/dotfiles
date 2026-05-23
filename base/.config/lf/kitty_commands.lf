@@ -9,7 +9,8 @@ cmd multiplexer-window-splith $kitten @ launch --no-response --location=hsplit -
 cmd multiplexer-window-splitv $kitten @ launch --no-response --location=vsplit --bias=50 --cwd=current lf
 cmd multiplexer-window-create $kitten @ launch --no-response --type=tab lf
 
-cmd open-with-editor $kitten @ launch --no-response --type=tab --cwd=current $EDITOR "$f"
+cmd open $kitten @ launch --no-response --type=tab --cwd=current handlr open "$f"
+cmd open-in-editor $kitten @ launch --no-response --type=tab --cwd=current $EDITOR "$f"
 cmd edit :{{
     # Run this command in lf, for slightly smoother transition
     :_inline_edit_start

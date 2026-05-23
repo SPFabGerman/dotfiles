@@ -10,6 +10,7 @@
 set -euo pipefail
 
 noresolve=false
+usedoublequotes=false
 debug=false
 
 # Parse optional flags
@@ -23,13 +24,17 @@ while [[ $# -gt 0 ]]; do
       noresolve=true
       shift
       ;;
-    --debug)
+    --escape|-e)
+      usedoublequotes=true
+      shift
+      ;;
+    --debug|-d)
       debug=true
       id="${id:-xxx}"
       shift
       ;;
-    --help)
-      echo "Usage: $(basename $0) [--id=n|--no-resolve|--debug] [--] COMMAND" >&2
+    --help|-h)
+      echo "Usage: $(basename $0) [--id=n|--no-resolve|--escape|-e|--debug|-d] [--] COMMAND" >&2
       echo "Send commands to a remote lf instance." >&2
       echo "" >&2
       echo "Target instance must be specified with the --id flag, defaulting to the \$id environment variable." >&2
@@ -37,7 +42,10 @@ while [[ $# -gt 0 ]]; do
       echo "" >&2
       echo "File names are resolved to absolute paths, so that this command can be run from a different working directory than lf. This can be supressed with the --no-resolve flag. This is especially useful for commands that contain non-filename arguments, like 'set'." >&2
       echo "" >&2
-      echo "When --debug is specified, nothing is sent to the lf instance and the final command will be printed." >&2
+      echo "Specifying --escape or -e allows lf to interpret ANSI escape sequences in the arguments, which is necessary for the tty-write command." >&2
+      echo "Implies --no-resolve." >&2
+      echo "" >&2
+      echo "When --debug or -d is specified, nothing is sent to the lf instance and the final command will be printed." >&2
       exit 1
       ;;
     --)
@@ -67,33 +75,41 @@ if [[ $# -eq 0 ]]; then
 fi
 
 # Resolve and escape positional arguments
-is_command_arg=true
+next_is_command_arg=true
 escaped_args=()
 for arg in "$@"; do
-  # Replace empty arguments, so that lf can recognize them.
-  if [[ "$arg" == "" ]]; then
-    arg="\"\""
-  fi
+  is_command_arg=$next_is_command_arg
+  next_is_command_arg=false
+  case "$arg" in
+    "")
+      # Replace empty arguments, so that lf can recognize them.
+      escaped_args+=("''")
+      ;;
 
-  # The initial argument is the command, which should not be resolved.
-  if ! $is_command_arg && ! $noresolve && [[ -e "$arg" && "$arg" != ";" ]]; then
-    arg="$(realpath --no-symlinks "$arg")"
-  fi
+    ";")
+      escaped_args+=(";")
+      next_is_command_arg=true
+      ;;
 
-  # If argument contains a semicolon it needs to be quoted, not escaped.
-  # (Technically we could just quote all arguments, but I find this unnecessarily ugly.)
-  # TODO: If command starts with a quotation mark, we also need to quote the entire string appropriately.
-  if [[ "$arg" == *";"* ]]; then
-    arg="\"${arg}\""
-  else
-    arg="${arg// /\\ }"
-  fi
-  escaped_args+=("$arg")
-
-  is_command_arg=false
-  if [[ "$arg" == ";" ]]; then
-    is_command_arg=true
-  fi
+    *)
+      if $is_command_arg; then
+        # The initial argument is the command, which should not be handled specially.
+        true # Do nothing
+      elif $usedoublequotes; then
+        # No extra processing is done for usedoublequotes.
+        arg="\"$arg\""
+      else
+        # Other arguments should be resolved and escaped accordingly.
+        if ! $noresolve && [[ -e "$arg" ]]; then
+          arg="$(realpath --no-symlinks "$arg")"
+        fi
+        # TODO: Quotation marks at the start of a string need to be escaped too.
+        arg="${arg// /\\ }"
+        arg="${arg//;/\\;}"
+      fi
+      escaped_args+=("$arg")
+      ;;
+  esac
 done
 
 # Concatenate arguments with spaces
@@ -101,7 +117,7 @@ IFS=' '
 concatenated_args="${escaped_args[*]}"
 
 if $debug; then
-  echo "Send command to instance $id: ':$concatenated_args'"
+  echo "Send command to lf instance $id: ':$concatenated_args'"
 else
   lf -remote "send $id :$concatenated_args"
 fi
