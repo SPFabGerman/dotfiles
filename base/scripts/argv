@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# This script returns every argument. Good for debugging how the shell parses arguments.
+# This script returns every argument separately. Good for debugging how arguments are parsed.
 
 i=1
 while [ "$#" -ne "0" ]; do

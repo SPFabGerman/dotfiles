@@ -2,11 +2,8 @@
 
 # A helper function to test if a program is available
 function is-installed () {
-	command -v "$1" &>/dev/null
+    command -v "$1" &>/dev/null
 }
-
-# Overwrite LC_TIME (ly does currently not setup locale correctly, see also https://github.com/fairyglade/ly/issues/278)
-export LC_TIME="de_DE.UTF-8"
 
 # === Setup PATH ===
 # (avoids dublications)
@@ -21,43 +18,28 @@ export LSCOLORS="Gxfxcxdxbxegedabagacad"
 eval "$(dircolors -b ~/.config/zsh/.dircolors)"
 
 export LESS="-R --use-color -i -j.25 -a --mouse"
+export LESSHISTFILE="-" # Remove Less History File
 export WATCH_INTERVAL=1
 
 # Setup FZF
 if is-installed "fzf"; then
-    export FZF_DEFAULT_OPTS="--info=inline-right --reverse --cycle
-    --prompt='❯ ' --pointer='❯' --marker='❯' --gutter=' '
-    --color=16,border:8,gutter:-1,spinner:1,prompt:2,pointer:4,header:3,fg+:7,bg+:238
-    --bind 'change:top,ctrl-d:half-page-down,ctrl-u:half-page-up,alt-p:toggle-preview,alt-s:toggle-sort,ctrl-k:clear-query,ctrl-g:top,ctrl-v:toggle-all'
-    --preview-window 'right,<60(bottom)'"
+    export FZF_DEFAULT_OPTS="--info=inline-right --reverse --cycle --prompt='❯ ' --pointer='❯' --marker='❯' --gutter=' ' --color=16,border:8,gutter:-1,spinner:1,prompt:2,pointer:4,header:3,fg+:7,bg+:238 --bind 'change:top,ctrl-d:half-page-down,ctrl-u:half-page-up,alt-p:toggle-preview,alt-s:toggle-sort,ctrl-k:clear-query,ctrl-g:top,ctrl-v:toggle-all' --preview-window 'right,<60(bottom)'"
     export FZF_DEFAULT_COMMAND="find ~"
-    if is-installed "fd"; then
-        # The exec-batch is useful to remove trailing slashes from directories.
-        # This works better with the fzf path matching.
-        export FZF_DEFAULT_COMMAND="fd --hidden --no-ignore-vcs --format '{}'"
-    fi
-    if is-installed "fzf-preview" && is-installed "kitty"; then
-        export FZF_PREVIEW_IMAGE_HANDLER=kitty
-    fi
+    is-installed "fd" && export FZF_DEFAULT_COMMAND="fd --hidden --no-ignore-vcs --format '{}'"
+    is-installed "fzf-preview" && is-installed "kitty" && export FZF_PREVIEW_IMAGE_HANDLER=kitty
 fi
 
 # === Setup Default applications ===
 
 export EDITOR="nvim"
-if is-installed "emacs"; then
-    # Speeds up emacs LSP implementation
-    export LSP_USE_PLISTS=true
-fi
 export PAGER="less"
 export BROWSER="firefox"
 
-if is-installed "alacritty"; then
-	export TERMINAL="alacritty"
-fi
+export TERMINAL="xterm"
+is-installed "alacritty" && export TERMINAL="alacritty"
+is-installed "kitty" && export TERMINAL="kitty"
 
-if is-installed "kitty"; then
-	export TERMINAL="kitty"
-fi
+is-installed "emacs" && export LSP_USE_PLISTS=true # Speeds up emacs LSP implementation
 
 # If ssh-agent is running, but no socket was configured assume default socket path
 # as specified in user systemd ssh-agent.service file.
@@ -66,9 +48,9 @@ if pgrep ssh-agent &>/dev/null && [[ -z "$SSH_AUTH_SOCK" ]]; then
     export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 fi
 
-if is-installed "nh"; then
-    export NH_OS_FLAKE=~/dotfiles/nixos/
-fi
+is-installed "nh" && export NH_OS_FLAKE=~/dotfiles/nixos/
+
+is-installed "python" && export PYTHON_HISTORY=~/.cache/python/python_history
 
 # === Change config file locations ===
 
@@ -102,7 +84,6 @@ export WORKON_HOME="$XDG_DATA_HOME/virtualenvs"
 
 # Might break
 export VSCODE_PORTABLE="$XDG_CONFIG_HOME/vscode"
-export PYTHONSTARTUP="$XDG_CONFIG_HOME/python/pythonrc.py"
 export GNUPGHOME="$XDG_DATA_HOME/gnupg"
 export CUDA_CACHE_PATH="$XDG_CACHE_HOME/nv"
 export WINEPREFIX="$XDG_DATA_HOME/wineprefixes/default"
@@ -115,5 +96,4 @@ export XINITRC="$XDG_CONFIG_HOME/xinitrc"
 export XAUTHORITY="$XDG_CACHE_HOME/Xauthority"
 export XCOMPOSECACHE="$XDG_CACHE_HOME/X11/xcompose-cache"
 
-export LESSHISTFILE="-" # Remove Less History File
 

@@ -90,9 +90,8 @@ vim.keymap.set('n', 'U', '<C-R>')
 vim.keymap.set({ 'n', 'x' }, 'x', '"_x')
 
 -- This is better for a german keyboard layout
--- TODO: Change these also for the operator map
-vim.keymap.set('n', ',', ';')
-vim.keymap.set('n', ';', ',')
+vim.keymap.set({ 'n', 'o' }, ',', ';')
+vim.keymap.set({ 'n', 'o' }, ';', ',')
 
 -- By default don't replace clipboard with replaced text when pasting in visual mode
 vim.keymap.set('x', 'p', 'P')
@@ -416,14 +415,18 @@ hipatterns.setup({
 
 -- {{{ Snacks.nvim
 require('snacks').setup({
-  -- TODO: Show hidden files by default (useful when editing ~/.config files) in pickers and explorer
   picker = {
     enabled = true,
     win = {
       input = {
-        keys = { ["<Esc>"] = { "close", mode = { "n", "i" } } },
+        keys = { ["<Esc>"] = { "toggle_focus", mode = "i" } },
         b = { minicompletion_disable = true },
       },
+    },
+    sources = {
+      files = { hidden = true },
+      explorer = { hidden = true },
+      lines = { matcher = { fuzzy = false } },
     },
   },
   explorer = { enabled = true },

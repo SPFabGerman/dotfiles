@@ -63,7 +63,7 @@
           src = fetchFromGitHub {
             owner = "SPFabGerman";
             repo = "handlr-regex";
-            rev = "b6c3c0f6f10d64c3d2fb7bd0fa633b9a52428f36";
+            rev = "b7ce30982e7885300bdab8af97f3e15509ac8784";
             hash = "sha256-r2d/IE2kdjtLj3bdEfPJWzOykFge25a7FGvT0cymcy8=";
           };
           cargoHash = "sha256-aPc2NCp05uXngoTzXYefqP9KVMqRumt2RYV/Ws/dKpU=";

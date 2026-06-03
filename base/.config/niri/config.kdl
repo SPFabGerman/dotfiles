@@ -21,6 +21,7 @@ input {
 
 output "eDP-1" {
   scale 1.25
+  position x=0 y=0 // Ensure Laptop Monitor is at top left edge
 }
 
 layout {
@@ -91,15 +92,8 @@ cursor {
   xcursor-theme "breeze_cursors"
 }
 
-// spawn-at-startup "waybar" // This is done by a systemd user service, to offer easier reloads.
-spawn-at-startup "swaync"
-// BUG: Batsignal starts an arbitrary notification daemon if one isn't available yet.
-// This is a race condition and can prevent swaync from starting.
-// BUG: Batsignal is also not killed when niri exits.
-spawn-sh-at-startup "sleep 5; pgrep batsignal || exec batsignal"
+// Many other programs are started using systemd user services, for better and easier control.
 spawn-sh-at-startup "swaybg --image ~/wallpapers/20241116-fernlugnerlq-33e3fc.png"
-spawn-at-startup "swayidle" "-w"
-spawn-at-startup "udiskie"
 
 hotkey-overlay {
   // skip-at-startup

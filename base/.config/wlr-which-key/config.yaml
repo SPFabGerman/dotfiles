@@ -22,7 +22,7 @@ menu:
     cmd: $TERMINAL -e bash -c "fd --search-path ~ --search-path ~/.config --follow --no-ignore-vcs --format '{}' | fzf --scheme=path --preview='fzf-preview {}' --bind 'enter:become(handlr open {})' --bind 'ctrl-e:become($EDITOR {})' --bind 'ctrl-o:become(lf {})'"
   - key: "c"
     desc: Calculator
-    cmd: $TERMINAL -e python3 -i ~/.config/python/pycalc.py
+    cmd: $TERMINAL -e python3 -i -c "from math import *"
   - key: "u"
     desc: Unicode picker
     cmd: rofimoji -f ~/.config/rofi/math-reduced.csv

@@ -35,7 +35,6 @@ Code Fixes:
 - Add configurable timeout for automatic calcdirsize operations
 - Add on-cd to on-init to documentation
 - Add error information to logs (particularly from parsing rulerfile)
-- When in command mode and hitting / switch to search, for parity with $ etc. (but this breaks current backspace behaviour of /)
 - Maybe talk about deprecating setfilter, as it can be trivially achieved by applying arguments to filter (check that in the code) and using a push command or inline by using a cmap command and deleting the current text
 - Fix issue when arguments are applied to filter the incfilter is not updated initially.
 - Add feature where arguments can be applied to filter command to search and other commands too (possibly even single letter commands like mark-load)
@@ -48,6 +47,7 @@ Code Fixes:
 - Look into git hooks (see also https://pre-commit.com/)
 - Find a way to do nightly commits of the dotfiles repo to avoid accidental loss of data.
 - Setup signing of git commits
+- dot script: add code to setup enabled systemd user services (This can't be done by stow, because systemd doesn't load symlinked directories.)
 
 ## Other
 - Add a Display Manager?

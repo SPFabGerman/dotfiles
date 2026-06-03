@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+set -eu
+IFS=$'\n\t'
+
+P=( $(which $@) )
+eza -1 "${P[@]}"
