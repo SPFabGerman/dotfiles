@@ -72,7 +72,7 @@ vim.o.expandtab = true
 vim.o.confirm = true
 
 -- FTPlugins
-vim.g.markdown_folding = 1
+-- vim.g.markdown_folding = 1
 -- }}}
 
 -- {{{ Basic Keymaps
@@ -225,10 +225,10 @@ require('mini.bracketed').setup()
 -- The TreeSitter support they offer is not as intuitive as one might think and doesn't always work well for every language. (Also lacking a way to disable it on a per language basis.)
 -- And it offers little practical advantage over just using the indent or the standard builtin block motions, especially for code that is properly formatted.
 require('mini.indentscope').setup({ options = { try_as_border = true } })
--- {{{ Indentscope Python
+-- {{{ Indentscope filetype specific configurations
 vim.api.nvim_create_autocmd('FileType', {
-  group = vim.api.nvim_create_augroup('mini-indentscope-python', { clear = true }),
-  pattern = { 'python' },
+  group = vim.api.nvim_create_augroup('mini-indentscope-border-top', { clear = true }),
+  pattern = { 'python', 'markdown' },
   callback = function(event) vim.b[event.buf].miniindentscope_config = { options = { border = 'top' } } end
 })
 -- }}}
@@ -450,6 +450,7 @@ vim.keymap.set('n', '<leader>f', picker.files, { desc = 'Files' })
 vim.keymap.set('n', '<leader>e', picker.explorer, { desc = 'Explorer' })
 vim.keymap.set('n', '<leader>r', picker.recent, { desc = 'Recent Files' })
 vim.keymap.set('n', '<leader>s', picker.lines, { desc = 'Search' })
+vim.keymap.set('n', '<leader>g', picker.grep, { desc = 'Grep' })
 vim.keymap.set('n', '<leader>d', picker.diagnostics, { desc = 'Diagnostics' })
 
 -- Use Picker for choosing LSP target instead of Quickfix list

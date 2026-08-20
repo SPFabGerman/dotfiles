@@ -124,6 +124,7 @@ EXEC 32
 .fls 38;5;8
 .toc 38;5;8
 .tdo 38;5;8
+.pax 38;5;8
 # Latex Beamer files
 .snm 38;5;8
 .nav 38;5;8

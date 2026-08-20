@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=PulseMixer
-Comment=Launches the PulseAudio Mixer
+Name=WireMix
+Comment=Launches the PipeWire Mixer
 Icon=utilities-terminal
 Terminal=true
-Exec=pulsemixer
+Exec=wiremix
 Categories=ConsoleOnly;System

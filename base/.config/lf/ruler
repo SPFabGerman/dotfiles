@@ -29,9 +29,11 @@
             {{. | printf " %8s" -}}
         {{end -}}
     {{end -}}
-    {{with (or .DirSize .Size) -}}
+    {{with (or (and (eq (substr .Permissions 0 1) "d") .DirSize) .Size) -}}
         {{printf " " -}}
-        {{if (lt . 1024) -}}
+        {{if (le . -1) -}}
+            {{printf "\033[38;5;8m" -}}
+        {{else if (lt . 1024) -}}
             {{printf "\033[38;5;2m" -}}
         {{else if (lt . 1048576) -}}
             {{printf "\033[38;5;10m" -}}
@@ -40,7 +42,12 @@
         {{else if (lt . 1099511627776) -}}
             {{printf "\033[38;5;9m" -}}
         {{end -}}
-        {{. | humanize | printf "%5s\033[0m" -}}
+        {{if (le . -1) -}}
+            {{printf "    -" -}}
+        {{else -}}
+            {{. | humanize | printf "%5s" -}}
+        {{end -}}
+        {{printf "\033[0m" -}}
     {{end -}}
     {{.ModTime | printf " \033[38;5;4m%s\033[0m" -}}
     {{with .Target}} {{printf "\033[38;5;8m->\033[0m"}} {{. | printf "\033[38;5;5m%s\033[0m"}}{{end -}}

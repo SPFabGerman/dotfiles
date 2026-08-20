@@ -22,6 +22,7 @@
 
 ## Neovim
 - Can movements with mouse be counted as jumps, so that I can cycle through them with the jumplist?
+- End Snippet expansion when leaving insert mode.
 
 ## LF
 Config changes:

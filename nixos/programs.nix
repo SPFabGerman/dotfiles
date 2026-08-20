@@ -63,18 +63,16 @@
           src = fetchFromGitHub {
             owner = "SPFabGerman";
             repo = "handlr-regex";
-            rev = "b7ce30982e7885300bdab8af97f3e15509ac8784";
-            hash = "sha256-r2d/IE2kdjtLj3bdEfPJWzOykFge25a7FGvT0cymcy8=";
+            rev = "c80a2ff3cd78a11354a65462419b47ea081f5914";
+            hash = "sha256-HSENxugOUd7l6nUahVVM+dQvA7UTm5H85DE+8DUFLow=";
           };
-          cargoHash = "sha256-aPc2NCp05uXngoTzXYefqP9KVMqRumt2RYV/Ws/dKpU=";
-          version = "0.4.0";
+          cargoHash = "sha256-v8BbqpQiqb873AZNxieAytBzzpbXBU+GTd0J3e7OLyY=";
           # We need to override the cargoDeps for the new cargoHash to be recognized.
           # See also https://discourse.nixos.org/t/overriding-version-on-rust-based-package/57445.
           cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
             inherit (finalAttrs) pname src version;
             hash = finalAttrs.cargoHash;
           };
-          doCheck = false; # Disable tests, since my version makes many not insignificant code changes that cause tests to fail
         }
       );
     in
@@ -83,6 +81,8 @@
       kitty
       emacs-gtk
       nsxiv # Simple Image Viewer
+      feh
+      vlc
       evince # PDF Viewer
       simple-scan # Scan Utility
       spotify
@@ -164,6 +164,8 @@
       clippy
       rustfmt
       rust-analyzer
+      jre
+      # jdk
 
       # LaTeX
       texliveFull

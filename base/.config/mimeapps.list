@@ -1,5 +1,6 @@
 [Default Applications]
 application/x-shellscript=nvim.desktop;
+inode/directory=lf.desktop;
 text/org=emacs.desktop;
 text/plain=nvim.desktop;
 text/x-emacs-lisp=emacs.desktop;
