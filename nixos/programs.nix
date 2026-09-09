@@ -37,6 +37,12 @@
     systemService = false;
   };
 
+  # German AusweisApp
+  programs.ausweisapp = {
+    enable = true;
+    openFirewall = true;
+  };
+
   environment.systemPackages =
     with pkgs;
     let

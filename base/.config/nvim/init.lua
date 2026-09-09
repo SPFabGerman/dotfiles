@@ -33,15 +33,39 @@ vim.o.winborder = "rounded"
 vim.o.scrolloff = 3
 
 -- Sets how neovim will display certain whitespace characters in the editor.
-vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣', precedes = '❮', extends = '❯' }
+vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣', extends = '❯' } -- precedes = '❮'
 
--- Highlight line breaks and respect list indentation
--- (WIP: Is there a way to also show and respect comment string?)
--- vim.o.showbreak = "❯ "
+-- Respect list indentation for line breaks
+vim.o.breakindentopt = 'list:-1'
+-- Recognize numbered and bulleted lists (Note that this is often overwritten by FTPlugins.)
+vim.o.formatlistpat = "^\\s*\\(\\d\\+[:.)]\\|-\\)\\s\\+"
+-- vim.o.showbreak = "󱞩 "
 -- vim.o.breakindentopt = 'list:-1,shift:-2'
+-- {{{ Filetype specific indentation
+-- Enable wrapping for text files
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('wrap-on-textfiles', { clear = true }),
+  pattern = { "markdown", "org", "tex" },
+  callback = function() vim.wo[0][0].wrap = true end,
+})
+
+-- Smart list and comment indentation for Tex files
+-- TODO: Also add support for comments to Org pattern
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('tex-formatlistpat', { clear = true }),
+  pattern = { "tex" },
+  callback = function(event)
+    vim.bo[event.buf].formatlistpat = "^\\s*\\(\\\\item\\(\\[.*\\]\\)\\?\\|%\\)\\s\\+"
+  end,
+})
+-- }}}
 
 -- Use already opened buffers when switching to a file (for example with `<C-w>f`).
 vim.o.switchbuf = 'useopen'
+
+-- Restore original splitting behavior, keeping current line in both windows. (This is changed by mini.basics.)
+-- This offers a better mental model, as the selected line never changes, even if it is visually more jarring.
+vim.o.splitkeep = 'cursor'
 
 -- Default fold method. This is overwritten if TreeSitter is activated or by some FTPlugins.
 vim.o.foldmethod = 'indent'
@@ -217,7 +241,7 @@ vim.cmd.colorscheme('gruvbox')
 -- {{{ mini.nvim
 require('mini.extra').setup()
 require('mini.misc').setup()
-MiniMisc.setup_auto_root()
+MiniMisc.setup_auto_root({ '.git', 'Makefile', '.stfolder' })
 MiniMisc.setup_termbg_sync()
 
 require('mini.bracketed').setup()
@@ -331,8 +355,10 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 require('mini.jump2d').setup({ view = { dim = true, n_steps_ahead = 3 } })
 -- vim.keymap.set('n', '<Leader>j', function() minijump.start(minijump.builtin_opts.word_start) end, { desc = 'Jump' })
-vim.keymap.set('n', '<CR>', function() MiniJump2d.start(MiniJump2d.builtin_opts.single_character) end,
-  { desc = 'Jump to char' })
+vim.keymap.set('n', '<CR>',
+  function() MiniJump2d.start(MiniJump2d.builtin_opts.single_character) end,
+  { desc = 'Jump to char' }
+)
 
 require('mini.git').setup()
 require('mini.diff').setup({ view = { style = 'sign', priority = 1, signs = { add = '┃', change = '┃', delete = '-' } } })

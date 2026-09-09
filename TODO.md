@@ -21,6 +21,7 @@
 - Maybe try out zoxide?
 
 ## Neovim
+- Spell checking
 - Can movements with mouse be counted as jumps, so that I can cycle through them with the jumplist?
 - End Snippet expansion when leaving insert mode.
 
@@ -40,6 +41,9 @@ Code Fixes:
 - Fix issue when arguments are applied to filter the incfilter is not updated initially.
 - Add feature where arguments can be applied to filter command to search and other commands too (possibly even single letter commands like mark-load)
 - Better behavior when directories are symlinked. (Treated as identical?)
+
+## Kitty
+- Different background color for active tab
 
 ## Dotfiles Repo
 - Add a Readme
