@@ -6,7 +6,6 @@
 
 ## NixOS
 - Maybe disable channels entirely?
-- Push pplatex changes
 - Setup cpupower and TLP for power saving measures
 - Debug why nvidia gpu drivers won't enter d3cold power state on NixOS.
 

@@ -20,14 +20,14 @@
   ueberzug,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "ctpv";
   version = "1.2";
 
   src = fetchFromGitHub {
     owner = "cafreo";
     repo = "ctpv";
-    rev = "v${version}";
+    rev = "v${finalAttrs.version}";
     hash = "sha256-9Hh6FI64u+Ank8NfCIaMUpNfcp4jrGFACP4CqB+upo0=";
   };
 
@@ -74,4 +74,4 @@ stdenv.mkDerivation rec {
     platforms = lib.platforms.linux;
     maintainers = [ lib.maintainers.wesleyjrz ];
   };
-}
+})

@@ -1,50 +1,47 @@
+# This is based on the (now dropped) nixpkgs derivation for pplatex.
+# The main change is that I use a more up-to-date fork.
 {
   lib,
   stdenv,
   fetchFromGitHub,
   cmake,
   pkg-config,
-  pcre,
+  pcre2,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "pplatex";
-  version = "1.0-unstable-2025-05-07";
+  version = "1.3.0";
 
   src = fetchFromGitHub {
-    owner = "stefanhepp";
+    owner = "dpezto";
     repo = "pplatex";
-    rev = "9f6cfb23c3b578f14ad2664cd754cb4a66dc790e";
-    sha256 = "sha256-vI7CujOn2J4qWiykTQj8wyRmfeTDvR0eiFKB2ElTNUk=";
+    rev = "v${finalAttrs.version}";
+    sha256 = "sha256-R0row0kcyX4fZfs5TTJPENR3b7MsZ7ThmWjIuphFAIs=";
   };
 
   nativeBuildInputs = [
     cmake
     pkg-config
   ];
-  cmakeFlags = [
-    # https://github.com/NixOS/nixpkgs/issues/445447
-    (lib.cmakeFeature "CMAKE_POLICY_VERSION_MINIMUM" "3.5")
-  ];
 
   buildInputs = [
-    pcre
+    pcre2
   ];
 
   installPhase = ''
     runHook preInstall
     install -Dm555 src/pplatex "$out"/bin/pplatex
     ln -s "$out"/bin/pplatex "$out"/bin/ppdflatex
-    install -Dm555 "$src"/src/ppluatex "$out"/bin/ppluatex
+    ln -s "$out"/bin/pplatex "$out"/bin/ppluatex
     runHook postInstall
   '';
 
   meta = {
     description = "Tool to reformat the output of latex and friends into readable messages";
     mainProgram = "pplatex";
-    homepage = "https://github.com/stefanhepp/pplatex";
+    homepage = "https://github.com/dpezto/pplatex";
     license = lib.licenses.gpl3Plus;
-    maintainers = [ lib.maintainers.doronbehar ];
     platforms = lib.platforms.unix;
   };
 })

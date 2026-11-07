@@ -7,14 +7,14 @@
   which,
 }:
 
-buildGoModule rec {
+buildGoModule (finalAttrs: {
   pname = "git-user";
   version = "2.0.6";
 
   src = fetchFromGitHub {
     owner = "gesquive";
     repo = "git-user";
-    rev = "v${version}";
+    rev = "v${finalAttrs.version}";
     hash = "sha256-DWimQV+IRP5F6wUp601muzuljcDGeuQTnU8gEB+acqM=";
   };
 
@@ -30,4 +30,4 @@ buildGoModule rec {
   #   installShellCompletion --cmd git-user \
   #     --zsh <($out/bin/git-user completion zsh)
   # '';
-}
+})

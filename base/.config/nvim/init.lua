@@ -99,7 +99,7 @@ vim.o.confirm = true
 -- vim.g.markdown_folding = 1
 -- }}}
 
--- {{{ Basic Keymaps
+-- {{{ Basic Keybindings
 -- mini.basic sets keybindings for normal mode that I don't want.
 vim.keymap.del({ 'n', 'x' }, 'j')
 vim.keymap.del({ 'n', 'x' }, 'k')
@@ -135,6 +135,13 @@ vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('closewithq', { clear = true }),
   pattern = { "qf", "help", "man", "lspinfo" },
   callback = function(event) vim.keymap.set('n', 'q', '<cmd>close<cr>', { buffer = event.buf, desc = 'Close window' }) end,
+})
+
+-- Prevent # in nix files from shifting the line to the left, as per the documentation on 'smartindent'.
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('noindent#', { clear = true }),
+  pattern = { "nix" },
+  callback = function(event) vim.keymap.set('i', '#', 'X#', { buffer = event.buf }) end,
 })
 -- }}}
 
@@ -242,7 +249,9 @@ vim.cmd.colorscheme('gruvbox')
 require('mini.extra').setup()
 require('mini.misc').setup()
 MiniMisc.setup_auto_root({ '.git', 'Makefile', '.stfolder' })
-MiniMisc.setup_termbg_sync()
+-- TODO: Test if this actually prevents the bug from happening.
+-- WARN: It seems to improve things, as the bug happens far rarer, but it still happens occasionally.
+vim.schedule(MiniMisc.setup_termbg_sync)
 
 require('mini.bracketed').setup()
 -- I prefer mini.indentscope over snacks.indent and snacks.scope.
@@ -430,9 +439,9 @@ local hipatterns = require('mini.hipatterns')
 hipatterns.setup({
   highlighters = {
     high = MiniExtra.gen_highlighter.words({ 'FIXME', 'BUG', 'ERR', 'ERROR' }, 'MiniHipatternsFixme'),
-    medium = MiniExtra.gen_highlighter.words({ 'HACK', 'WARN', 'WARNING' }, 'MiniHipatternsHack'),
-    todo = MiniExtra.gen_highlighter.words({ 'TODO', 'WIP' }, 'MiniHipatternsTodo'),
-    low = MiniExtra.gen_highlighter.words({ 'NOTE', 'INFO', 'TIP' }, 'MiniHipatternsNote'),
+    medium = MiniExtra.gen_highlighter.words({ 'WARN', 'WARNING' }, 'MiniHipatternsHack'),
+    todo = MiniExtra.gen_highlighter.words({ 'TODO' }, 'MiniHipatternsTodo'),
+    low = MiniExtra.gen_highlighter.words({ 'NOTE', 'DONE' }, 'MiniHipatternsNote'),
     hex_color = hipatterns.gen_highlighter.hex_color(), -- #ffaa00
   }
 })

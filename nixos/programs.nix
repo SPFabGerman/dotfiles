@@ -46,6 +46,7 @@
   environment.systemPackages =
     with pkgs;
     let
+      my-pkgs = inputs.self.packages.x86_64-linux;
       my-neovim = wrapNeovimUnstable neovim-unwrapped {
         autoconfigure = true; # Auto configures necessary code for certain plugins
         autowrapRuntimeDeps = true; # Add plugin dependencies to PATH
@@ -69,9 +70,12 @@
           src = fetchFromGitHub {
             owner = "SPFabGerman";
             repo = "handlr-regex";
-            rev = "c80a2ff3cd78a11354a65462419b47ea081f5914";
-            hash = "sha256-HSENxugOUd7l6nUahVVM+dQvA7UTm5H85DE+8DUFLow=";
+            rev = "528f0a7079ef3fd41f3408f62f52ba9fd378f70e";
+            hash = "sha256-z3nnK4gXJmLRxh19k/bFO0ko3Aj/w91wVnn7dbb1/pc=";
           };
+          # We remove patches, as my build already includes them.
+          # TODO: Can probably be removed soon.
+          patches = [ ];
           cargoHash = "sha256-v8BbqpQiqb873AZNxieAytBzzpbXBU+GTd0J3e7OLyY=";
           # We need to override the cargoDeps for the new cargoHash to be recognized.
           # See also https://discourse.nixos.org/t/overriding-version-on-rust-based-package/57445.
@@ -87,7 +91,7 @@
       kitty
       emacs-gtk
       nsxiv # Simple Image Viewer
-      feh
+      my-pkgs.nsxiv-rifle
       vlc
       evince # PDF Viewer
       simple-scan # Scan Utility
@@ -124,7 +128,7 @@
       # Better File Viewer, diffs and Previewers
       bat
       difftastic
-      (pkgs.callPackage ./ctpv-fork/ctpv-fork.nix { })
+      my-pkgs.ctpv
       poppler-utils # (needed by ctpv)
       eza # Better File Lister
       fd # File Find
@@ -148,13 +152,14 @@
       wiremix
 
       # Git Tools
-      (pkgs.callPackage ./git-user/git-user.nix { })
+      my-pkgs.git-user
       lazygit
 
       # Nix Tools
       nixfmt
-      nh
-      nix-search-tv
+      nh # Nix Helper
+      # nix-search-tv
+      my-pkgs.ns # Nix Search
       nix-tree
 
       # Programming Languages & Tools
@@ -175,7 +180,7 @@
 
       # LaTeX
       texliveFull
-      (pkgs.callPackage ./pplatex/pplatex.nix { })
+      my-pkgs.pplatex
       texlab
       pdfpc
       ghostscript # Needed by some tools to display latex equations
@@ -191,18 +196,7 @@
       ltex-ls-plus
     ];
 
-  # fonts.enableDefaultPackages = false;
   fonts.packages = with pkgs; [
-    # # Default font packages # TODO: There has to be a better way to do that, if we set enableDefaultPackages to false?
-    # dejavu_fonts
-    # gyre-fonts
-    # liberation_ttf
-    # unifont
-    # noto-fonts-color-emoji
-    #
-    # # I overwrite the default gnu-freefont with a otf version, since some programs (emacs) work better with it
-    # (pkgs.callPackage ./gnu-freefont/gnu-freefont-otf.nix { })
-
     nerd-fonts.fira-code
     nerd-fonts.meslo-lg
     vista-fonts

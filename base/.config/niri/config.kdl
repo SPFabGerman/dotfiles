@@ -119,6 +119,12 @@ window-rule {
   open-floating true
 }
 
+// Open the Thunderbird a bit bigger to accompany rich-text mails
+window-rule {
+  match app-id="thunderbird"
+  default-column-width { proportion 0.66667; }
+}
+
 // Move Steam notifications to the bottom right corner.
 window-rule {
   match app-id="steam" title=r#"^notificationtoasts_\d+_desktop$"#
@@ -132,7 +138,8 @@ binds {
   Mod+T hotkey-overlay-title="Open a Terminal" { spawn "kitty"; }
   Mod+Shift+Q hotkey-overlay-title="System shutdown" { spawn "nwg-bar"; }
   // nwg-drawer is fast enough that it doesn't have to be run as a background daemon. This makes it slightly less prone to crashing.
-  Mod+Space hotkey-overlay-title="Run an Application" { spawn-sh "~/.config/nwg-drawer/nwg-drawer.sh -wm niri"; }
+  // BUG: When adding `-wm niri` as an argument, some GUI applications don't start consistently. Thus we don't specify `-wm niri` here.
+  Mod+Space hotkey-overlay-title="Run an Application" { spawn-sh "~/.config/nwg-drawer/nwg-drawer.sh"; }
   Mod+A hotkey-overlay-title="Quick Menu" { spawn "wlr-which-key"; }
   Mod+N hotkey-overlay-title="Notifications" { spawn "swaync-client" "-t"; }
 

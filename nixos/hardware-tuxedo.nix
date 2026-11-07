@@ -6,10 +6,10 @@
   ...
 }:
 let
-  tuxedo-touchpad-toggle = pkgs.callPackage ./tuxedo-touchpad-toggle/tuxedo-touchpad-toggle.nix { };
+  tuxedo-touchpad-toggle = inputs.self.packages.x86_64-linux.tuxedo-touchpad-toggle;
 in
 {
-  imports = [ inputs.tuxedo-nixos.nixosModules.default ];
+  imports = [ inputs.tuxedo-nixos.nixosModules.default ]; # This reenables the tuxedo-control-center.
   hardware.tuxedo-drivers.enable = true;
   hardware.tuxedo-control-center.enable = true;
   # hardware.tuxedo-control-center.package = tuxedo-nixos.packages.x86_64-linux.default;

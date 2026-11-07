@@ -25,7 +25,7 @@ in
   programs.niri.enable = true;
   security.polkit.enable = true; # polkit
   services.gnome.gnome-keyring.enable = true; # secret service
-  security.pam.services.swaylock = { };
+  security.pam.services.swaylock = { }; # Allows swaylock to confirm a password.
 
   environment.systemPackages = with pkgs; [
     waybar
@@ -47,10 +47,11 @@ in
     nwg-bar # Power Menu
   ];
 
+  # These are user-services and not system-services. Thus they have to be enabled manually.
   systemd.user.services.polkit-gnome-authentication-agent-1 = makeService "The GNOME authentication agent" "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
   systemd.user.services.swayidle = makeService "Sway Idle daemon" "${lib.getExe pkgs.swayidle} -w";
   systemd.user.services.udiskie = makeService "Automounter for removable media" "${lib.getExe' pkgs.udiskie "udiskie"}";
   # BUG: Batsignal starts an arbitrary notification daemon if one isn't available yet.
-  # This is a race condition and can prevent swaync from starting.
+  # This is a race condition and can prevent swaync from starting, thus we add a little sleep.
   systemd.user.services.batsignal = makeService "Lightweight battery daemon" "${lib.getExe pkgs.bash} -c 'sleep 5; exec ${lib.getExe pkgs.batsignal}'";
 }

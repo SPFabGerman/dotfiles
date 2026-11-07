@@ -23,6 +23,7 @@ STOW_DEFAULT_PACKAGES=(base private unused)
 # Calls stow to update all symlinks in HOME.
 # Arguments can be used to specify packages, otherwise use default packages.
 function dot-restow () {
+    # TODO: Do a check for every package to see if the corresponding directory is available.
     packages=( ${STOW_DEFAULT_PACKAGES[@]} )
     if [[ $# -gt 0 ]]; then
         packages=( "$@" )

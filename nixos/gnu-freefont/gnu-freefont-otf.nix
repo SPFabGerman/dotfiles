@@ -4,12 +4,12 @@
   fetchzip,
 }:
 
-stdenvNoCC.mkDerivation rec {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "freefont-otf";
   version = "20120503";
 
   src = fetchzip {
-    url = "https://ftp.gnu.org/gnu/freefont/freefont-otf-${version}.tar.gz";
+    url = "https://ftp.gnu.org/gnu/freefont/freefont-otf-${finalAttrs.version}.tar.gz";
     hash = "sha256-z/lKrPmLcGNzkFqkdZc6fVntfcsoP/QY/spd6zF+OzQ=";
   };
 
@@ -32,6 +32,5 @@ stdenvNoCC.mkDerivation rec {
     homepage = "https://www.gnu.org/software/freefont/";
     license = lib.licenses.gpl3Plus;
     platforms = lib.platforms.all;
-    maintainers = [ ];
   };
-}
+})

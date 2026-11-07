@@ -50,7 +50,7 @@
         {{printf "\033[0m" -}}
     {{end -}}
     {{.ModTime | printf " \033[38;5;4m%s\033[0m" -}}
-    {{with .Target}} {{printf "\033[38;5;8m->\033[0m"}} {{. | printf "\033[38;5;5m%s\033[0m"}}{{end -}}
+    {{with .Target}} {{printf "\033[38;5;8m\033[0m"}} {{. | printf "\033[38;5;5m%s\033[0m"}}{{end -}}
 {{end -}}
 {{.SPACER -}}
 {{with .Keys}}  {{.}}{{end -}}

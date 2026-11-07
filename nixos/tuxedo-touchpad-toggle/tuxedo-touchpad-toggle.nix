@@ -7,14 +7,14 @@
   glib,
   udev,
 }:
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "tuxedo-touchpad-toggle";
   version = "1.0.9";
 
   src = fetchFromGitHub {
     owner = "tuxedocomputers";
     repo = "tuxedo-touchpad-switch";
-    rev = "v${version}";
+    rev = "v${finalAttrs.version}";
     hash = "sha256-8kTp6htF810Vmx3MWnqVJ//y2lfGs37Otx5mp8EBmZA=";
   };
 
@@ -36,4 +36,4 @@ stdenv.mkDerivation rec {
     glib
     udev
   ];
-}
+})

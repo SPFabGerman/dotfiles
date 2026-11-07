@@ -1,21 +1,22 @@
 # This file sets up lf commands for integration with kitty.
-# It overrides some commands defined in common_init.lf
-# This file assumes lf is run in kitty, with remote commands enabled! If that is not the case, these commands will not work correctly!
+# It overrides some basic commands defined in lfrc.
+# This file assumes lf is run in kitty, with remote commands over socket enabled! If that is not the case, these commands will not work correctly!
 # (This assumption is made to keep the commands simple and without much interruption.)
-# Load this file with the following code, after loading common_init.lf:
-# $[[ -n "$KITTY_WINDOW_ID" ]] && lf -remote "send $id source ~/.config/lf/kitty_commands.lf"
+# Load this file with the following code at the end of lfrc, preferably in the on-init function:
+# &[[ -n "$KITTY_LISTEN_ON" ]] && lfrs source ~/.config/lf/kitty_commands.lf
 
-cmd multiplexer-window-splith $kitten @ launch --no-response --location=hsplit --bias=50 --cwd=current lf
-cmd multiplexer-window-splitv $kitten @ launch --no-response --location=vsplit --bias=50 --cwd=current lf
-cmd multiplexer-window-create $kitten @ launch --no-response --type=tab lf
+cmd multiplexer-window-splith &kitten @ launch --no-response --location=hsplit --bias=50 --cwd=current lf
+cmd multiplexer-window-splitv &kitten @ launch --no-response --location=vsplit --bias=50 --cwd=current lf
+cmd multiplexer-window-create &kitten @ launch --no-response --type=tab lf
 
-cmd open $kitten @ launch --no-response --type=tab --cwd=current handlr open "$f"
-cmd open-in-editor $kitten @ launch --no-response --type=tab --cwd=current $EDITOR "$f"
-cmd edit :{{
-    # Run this command in lf, for slightly smoother transition
-    :_inline_edit_start
-    $kitten @ launch --no-response --location=vsplit --bias=40 --cwd=current sh -c "$EDITOR \"$f\"; lf -remote \"send $id _inline_edit_stop\""
+cmd open &kitten @ launch --no-response --type=tab --cwd=current handlr open "$f"
+cmd open-in-editor &kitten @ launch --no-response --type=tab --cwd=current $EDITOR "$f"
+cmd edit &{{
+    # NOTE: Opening and closing the editor is not super smooth and sometimes causes quick graphical jumps of lf. But I don't think this can be easily fixed.
+    kitten @ launch --no-response --location=vsplit --bias=40 --cwd=current sh -c "$EDITOR \"$f\"; lfrs --id=$id _inline_edit_stop"
+    # We change the columns after the kitty command, as this tends to look a bit smoother.
+    lfrs _inline_edit_start
 }}
 
-cmd terminal-extern $kitten @ launch --no-response --type=tab --cwd=current
-cmd terminal $kitten @ launch --no-response --location=hsplit --bias=25 --cwd=current --env ZSH_FOLLOW_CWD_OF_PID=$id
+cmd terminal-extern &kitten @ launch --no-response --type=tab --cwd=current
+cmd terminal &kitten @ launch --no-response --location=hsplit --bias=25 --cwd=current --env ZSH_FOLLOW_CWD_OF_PID=$id

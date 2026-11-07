@@ -1,6 +1,8 @@
-alias eza "eza -F --icons --group-directories-first -h"
-alias ls "eza"
-abbr -a ll "ls -la"
+if type -q eza
+  alias eza "eza -F --icons --group-directories-first -h"
+  alias ls "eza"
+  abbr -a ll "ls -la"
+end
 
 abbr -a v "nvim"
 

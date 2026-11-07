@@ -10,5 +10,8 @@
   environment.systemPackages = with pkgs; [
     # Celeste (via Steam)
     (olympus.override { celesteWrapper = "steam-run"; })
+
+    # AM2R
+    am2rlauncher
   ];
 }
