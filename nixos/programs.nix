@@ -57,6 +57,7 @@
           nvim-lspconfig
           nvim-treesitter.withAllGrammars
           lazydev-nvim
+          lean-nvim
           mini-nvim
           snacks-nvim
           # telescope-nvim
@@ -177,6 +178,7 @@
       rust-analyzer
       jre
       # jdk
+      lean4
 
       # LaTeX
       texliveFull
@@ -200,5 +202,6 @@
     nerd-fonts.fira-code
     nerd-fonts.meslo-lg
     vista-fonts
+    corefonts
   ];
 }

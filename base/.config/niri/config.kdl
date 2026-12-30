@@ -16,7 +16,7 @@ input {
   }
 
   warp-mouse-to-focus
-  focus-follows-mouse
+  focus-follows-mouse max-scroll-amount="50%"
 }
 
 output "eDP-1" {
@@ -129,6 +129,16 @@ window-rule {
 window-rule {
   match app-id="steam" title=r#"^notificationtoasts_\d+_desktop$"#
   default-floating-position x=10 y=10 relative-to="bottom-right"
+}
+
+// We make Evince slightly bigger than the max-scroll-amount, to prevent it from being accidentally focused when entirely offscreen.
+// (This is originally caused because GTK adds client-side resize handles outside the window geometry, which can extend onto the output area and grab focus from there. And there is no way to disable them.)
+// This is the smallest proportion I could find that actually prevents this.
+// It is not a perfect solution and causes some minor visual shifts, but the best I have right now.
+// See also https://github.com/niri-wm/niri/issues/1834 and https://github.com/niri-wm/niri/issues/4621.
+window-rule {
+  match app-id="Evince$"
+  default-column-width { proportion 0.505; }
 }
 
 binds {

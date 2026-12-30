@@ -4,6 +4,6 @@ preview empty inode/x-empty {{
     echo "--- Empty file ---"
 }}
 
-preview lua .lua {{
+preview ini .ini {{
     bat "${f}" --color always --style plain
 }}

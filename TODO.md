@@ -22,7 +22,7 @@
 ## Neovim
 - Spell checking
 - Can movements with mouse be counted as jumps, so that I can cycle through them with the jumplist?
-- End Snippet expansion when leaving insert mode.
+- Open folds during incremental searches (either with / or snacks.picker)
 
 ## LF
 Config changes:

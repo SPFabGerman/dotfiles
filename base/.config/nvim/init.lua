@@ -7,6 +7,7 @@
 -- Set some common options and keymappings.
 require('mini.basics').setup({
   options = { extra_ui = true },
+  mappings = { search = true },
 })
 local toogle_prefix_key = MiniBasics.config.mappings.option_toggle_prefix
 
@@ -103,6 +104,8 @@ vim.o.confirm = true
 -- mini.basic sets keybindings for normal mode that I don't want.
 vim.keymap.del({ 'n', 'x' }, 'j')
 vim.keymap.del({ 'n', 'x' }, 'k')
+-- TODO: This is removed because the LSP uses this keybinding for the workspace symbols (overview).
+-- So maybe move this into the gr prefix, something like gro?
 vim.keymap.del('n', 'gO')
 
 -- Use display movements in insert mode
@@ -128,7 +131,7 @@ vim.keymap.set('x', 'P', 'p')
 -- vim.keymap.set('x', '>', '>gv')
 
 -- Clear highlights on search when pressing <Esc> in normal mode
--- See `:help hlsearch`
+-- (NOTE: By default this can also be done with <C-l>.)
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
 vim.api.nvim_create_autocmd('FileType', {
@@ -142,6 +145,23 @@ vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('noindent#', { clear = true }),
   pattern = { "nix" },
   callback = function(event) vim.keymap.set('i', '#', 'X#', { buffer = event.buf }) end,
+})
+-- }}}
+
+-- {{{ Global Autocommands
+-- Clear search highlight in insert mode
+vim.api.nvim_create_autocmd('InsertEnter', {
+  group = vim.api.nvim_create_augroup('insert-enter-clear-highlight', { clear = true }),
+  callback = function() vim.schedule(vim.cmd.nohlsearch) end,
+})
+-- ... or when cursor is moved outside of match
+vim.api.nvim_create_autocmd('CursorMoved', {
+  group = vim.api.nvim_create_augroup('cursor-moved-clear-highlight', { clear = true }),
+  callback = function ()
+    if vim.v.hlsearch == 1 and vim.fn.searchcount().exact_match == 0 then
+      vim.schedule(vim.cmd.nohlsearch)
+    end
+  end
 })
 -- }}}
 
@@ -237,9 +257,14 @@ vim.api.nvim_create_autocmd('FileType', {
 
 -- {{{ Colorscheme
 require("gruvbox").setup({
+  ---@diagnostic disable-next-line: missing-fields
   italic = {
     strings = false,
     comments = false,
+  },
+  overrides = {
+    -- Override SignColumn with background color, so that transparency is applied to it too.
+    SignColumn = { bg = "#282828" },
   },
 })
 vim.cmd.colorscheme('gruvbox')
@@ -268,7 +293,7 @@ vim.api.nvim_create_autocmd('FileType', {
 
 require('mini.pairs').setup({ modes = { command = true } })
 require('mini.surround').setup({
-  --- {{{ Surround Setup
+  -- {{{ Surround Setup
   mappings = {
     add = 's',        -- Add surrounding in Normal and Visual modes
     delete = 'ds',    -- Delete surrounding
@@ -281,7 +306,7 @@ require('mini.surround').setup({
   },
   respect_selection_type = true,
 })
---- }}}
+-- }}}
 
 -- NOTE: SplitJoin itself only uses simple text processing for doing the splits.
 -- This works reasonably well for most common cases, but can fail in some edge cases.
@@ -343,6 +368,24 @@ require('mini.align').setup({
 -- }}}
 
 require('mini.snippets').setup({ mappings = { jump_next = '<Tab>', jump_prev = '<S-Tab>' } })
+-- {{{ Additional snippets setup
+-- Stop all snippet expansions when leaving normal mode
+vim.api.nvim_create_autocmd('User', {
+  pattern = 'MiniSnippetsSessionStart',
+  group = vim.api.nvim_create_augroup('mini-snippet-stop-when-leaving-insert', { clear = true }),
+  callback = function()
+    vim.api.nvim_create_autocmd('ModeChanged', {
+      pattern = '*:n',
+      once = true,
+      callback = function()
+        while MiniSnippets.session.get() do
+          MiniSnippets.session.stop()
+        end
+      end
+    })
+  end
+})
+-- }}}
 require('mini.completion').setup({
   -- {{{ Completion Setup
   lsp_completion = {
@@ -362,22 +405,43 @@ vim.api.nvim_create_autocmd('LspAttach', {
 })
 -- }}}
 
-require('mini.jump2d').setup({ view = { dim = true, n_steps_ahead = 3 } })
--- vim.keymap.set('n', '<Leader>j', function() minijump.start(minijump.builtin_opts.word_start) end, { desc = 'Jump' })
-vim.keymap.set('n', '<CR>',
+local minijump2d = require('mini.jump2d')
+minijump2d.setup({ view = { dim = true, n_steps_ahead = 3 } })
+-- BUG: Does not work correctly atm, see also https://github.com/nvim-mini/mini.nvim/issues/2622.
+-- minijump2d.setup(vim.tbl_deep_extend('force', minijump2d.builtin_opts.single_character, { view = { dim = true, n_steps_ahead = 3 } }))
+vim.keymap.set({ 'n', 'x', 'o' }, '<CR>',
   function() MiniJump2d.start(MiniJump2d.builtin_opts.single_character) end,
-  { desc = 'Jump to char' }
+  { desc = 'Start 2d jumping' }
 )
 
 require('mini.git').setup()
-require('mini.diff').setup({ view = { style = 'sign', priority = 1, signs = { add = '┃', change = '┃', delete = '-' } } })
+require('mini.diff').setup({
+  -- {{{ Diff setup
+  view = {
+    style = 'sign',
+    priority = 1,
+    signs = { add = '┃', change = '┃', delete = '-' },
+  },
+})
+-- }}}
 
 require('mini.icons').setup()
 MiniIcons.mock_nvim_web_devicons()
 MiniIcons.tweak_lsp_kind()
 
 require('mini.statusline').setup()
--- WIP: I kind of like the UI of snacks.notifier more than that of mini.notify. But it doesn't have builtin LSP notifications (and I don't want to add a custom one into my own config).
+local ministatuscolumn = require('mini.statuscolumn')
+-- {{{ Statuscolumn setup
+ministatuscolumn.setup({
+  content = ministatuscolumn.gen_content.main({
+    { sep = '│' },
+    { ltype = 'virt', lnum = '•' },
+    { ltype = 'wrap', lnum = '↳' },
+  })
+})
+-- }}}
+
+-- NOTE: I kind of like the UI of snacks.notifier more than that of mini.notify. But it doesn't have builtin LSP notifications (and I don't want to add a custom one into my own config).
 -- A good compromise could be to use Snacks.notifier together with something like fidget.nvim for LSP notifications.
 -- But then again, notifications happen only rarely enough that it doesn't really matter.
 require('mini.notify').setup({
@@ -503,7 +567,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 -- [[ Other Plugins ]]
 
--- WIP: Can in the future maybe be replaced by mini.terminal when it is implemented.
+-- NOTE: Can in the future maybe be replaced by mini.terminal when it is implemented.
 -- I tried replacing it with snack.terminal, but the results weren't really that good.
 require('toggleterm').setup({
   open_mapping = "<Leader>t",

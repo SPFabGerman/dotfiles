@@ -1,8 +1,8 @@
 [Default Applications]
 inode/directory=lf.desktop;
 text/org=emacs.desktop;
-text/plain=nvim.desktop;
+text/plain=org.neovim.nvim.desktop;
 text/x-emacs-lisp=emacs.desktop;
-text/x-shellscript=nvim.desktop;
+text/x-shellscript=org.neovim.nvim.desktop;
 x-scheme-handler/mailto=thunderbird.desktop;
 x-scheme-handler/terminal=kitty.desktop;
